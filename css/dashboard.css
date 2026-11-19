@@ -161,12 +161,19 @@ body {
   width: 20px;
   text-align: center;
   font-size: 1.1rem;
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .menu-item:hover {
   background-color: rgba(255, 255, 255, 0.05);
   color: var(--text-light);
   transform: translateX(4px);
+}
+
+.menu-item:hover i,
+.menu-item:focus-visible i {
+  transform: scale(1.15) translateX(2px);
 }
 
 .menu-item.active {
@@ -3138,6 +3145,266 @@ body.dark-mode .card-header h4 {
 }
 body.dark-mode .btn-toggle-password:hover {
   color: #38bdf8 !important;
+}
+
+/* ==========================================================================
+   TACTILE PULSO-STYLE ICON MICRO-ANIMATIONS (DASHBOARD)
+   ========================================================================== */
+
+/* 1. Animated Opening Trash Can Lid (fa-trash & fa-trash-alt) */
+.fa-trash,
+.fa-trash-alt {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center bottom;
+}
+
+.fa-trash::after,
+.fa-trash-alt::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: -15%;
+  width: 130%;
+  height: 2.5px;
+  background-color: currentColor;
+  border-radius: 2px 2px 1px 1px;
+  box-shadow: 0 -1.5px 0 0.5px currentColor;
+  transform-origin: left bottom;
+  opacity: 0;
+  transform: translateY(0) rotate(0deg);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  pointer-events: none;
+}
+
+@keyframes trashBinWiggle {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg) scale(1.02); }
+  50% { transform: rotate(4deg) scale(1.02); }
+  75% { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+button:hover .fa-trash,
+.btn:hover .fa-trash,
+button:hover .fa-trash-alt,
+.btn:hover .fa-trash-alt,
+.trash-btn:hover i,
+.btn-danger:hover .fa-trash,
+.btn-danger:hover .fa-trash-alt,
+button:focus-visible .fa-trash,
+.btn:focus-visible .fa-trash,
+button:focus-visible .fa-trash-alt,
+.btn:focus-visible .fa-trash-alt {
+  animation: trashBinWiggle 0.4s ease-in-out;
+}
+
+button:hover .fa-trash::after,
+.btn:hover .fa-trash::after,
+button:hover .fa-trash-alt::after,
+.btn:hover .fa-trash-alt::after,
+.trash-btn:hover i::after,
+.btn-danger:hover .fa-trash::after,
+.btn-danger:hover .fa-trash-alt::after,
+button:focus-visible .fa-trash::after,
+.btn:focus-visible .fa-trash::after,
+button:focus-visible .fa-trash-alt::after,
+.btn:focus-visible .fa-trash-alt::after {
+  opacity: 1;
+  transform: translateY(-3px) rotate(-25deg);
+}
+
+button:active .fa-trash::after,
+.btn:active .fa-trash::after,
+button:active .fa-trash-alt::after,
+.btn:active .fa-trash-alt::after,
+.trash-btn:active i::after {
+  transform: translateY(-4px) rotate(-35deg);
+}
+
+/* 2. Gear / Settings (fa-cog, fa-gear) */
+.fa-cog,
+.fa-gear {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center center;
+}
+
+button:hover .fa-cog,
+.btn:hover .fa-cog,
+a:hover .fa-cog,
+.dashboard-card:hover .fa-cog,
+button:hover .fa-gear,
+.btn:hover .fa-gear,
+a:hover .fa-gear,
+.dashboard-card:hover .fa-gear,
+button:focus-visible .fa-cog,
+.btn:focus-visible .fa-cog,
+button:focus-visible .fa-gear,
+.btn:focus-visible .fa-gear {
+  transform: rotate(90deg) scale(1.1);
+}
+
+/* 3. Notification Bell (fa-bell) */
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(18deg); }
+  40% { transform: rotate(-16deg); }
+  60% { transform: rotate(10deg); }
+  80% { transform: rotate(-6deg); }
+}
+
+.fa-bell {
+  display: inline-block;
+  transform-origin: top center;
+  transition: transform 0.25s ease;
+}
+
+button:hover .fa-bell,
+.btn:hover .fa-bell,
+a:hover .fa-bell,
+.notification-trigger:hover .fa-bell,
+.dashboard-header-right:hover .fa-bell,
+button:focus-visible .fa-bell,
+.btn:focus-visible .fa-bell,
+a:focus-visible .fa-bell {
+  animation: bellRing 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* 4. Edit / Pen (fa-edit, fa-pen, fa-user-edit) */
+.fa-edit,
+.fa-pen,
+.fa-user-edit {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: bottom left;
+}
+
+button:hover .fa-edit,
+.btn:hover .fa-edit,
+a:hover .fa-edit,
+button:hover .fa-pen,
+.btn:hover .fa-pen,
+a:hover .fa-pen,
+button:hover .fa-user-edit,
+.btn:hover .fa-user-edit,
+a:hover .fa-user-edit,
+button:focus-visible .fa-edit,
+.btn:focus-visible .fa-edit,
+button:focus-visible .fa-pen,
+.btn:focus-visible .fa-pen,
+button:focus-visible .fa-user-edit,
+.btn:focus-visible .fa-user-edit {
+  transform: rotate(-14deg) translateY(-2px);
+}
+
+/* 5. Download / Export / Print (fa-download, fa-file-pdf, fa-file-export, fa-print) */
+@keyframes exportBounce {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-3px); }
+  70% { transform: translateY(1px); }
+  85% { transform: translateY(-1px); }
+}
+
+.fa-download,
+.fa-file-pdf,
+.fa-file-export,
+.fa-print {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+button:hover .fa-download,
+.btn:hover .fa-download,
+a:hover .fa-download,
+button:hover .fa-file-pdf,
+.btn:hover .fa-file-pdf,
+a:hover .fa-file-pdf,
+button:hover .fa-file-export,
+.btn:hover .fa-file-export,
+a:hover .fa-file-export,
+button:hover .fa-print,
+.btn:hover .fa-print,
+a:hover .fa-print,
+button:focus-visible .fa-download,
+.btn:focus-visible .fa-download,
+button:focus-visible .fa-file-pdf,
+.btn:focus-visible .fa-file-pdf,
+button:focus-visible .fa-file-export,
+.btn:focus-visible .fa-file-export,
+button:focus-visible .fa-print,
+.btn:focus-visible .fa-print {
+  animation: exportBounce 0.5s ease-in-out;
+}
+
+/* 6. Graduation Cap (fa-graduation-cap) */
+.fa-graduation-cap {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center center;
+}
+
+button:hover .fa-graduation-cap,
+.btn:hover .fa-graduation-cap,
+a:hover .fa-graduation-cap,
+.badge:hover .fa-graduation-cap,
+.dashboard-card:hover .fa-graduation-cap,
+.view-title:hover .fa-graduation-cap,
+button:focus-visible .fa-graduation-cap,
+.btn:focus-visible .fa-graduation-cap {
+  transform: translateY(-4px) rotate(-8deg) scale(1.12);
+}
+
+/* 7. Heart & Star (fa-heart, fa-star) */
+.fa-heart,
+.fa-star {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  transform-origin: center center;
+}
+
+button:hover .fa-heart,
+.btn:hover .fa-heart,
+a:hover .fa-heart,
+.card:hover .fa-heart,
+button:hover .fa-star,
+.btn:hover .fa-star,
+a:hover .fa-star,
+.card:hover .fa-star,
+.badge:hover .fa-star,
+.star-rating:hover .fa-star,
+button:focus-visible .fa-heart,
+.btn:focus-visible .fa-heart,
+button:focus-visible .fa-star,
+.btn:focus-visible .fa-star {
+  transform: scale(1.22);
+}
+
+/* 8. Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .fa-trash,
+  .fa-trash-alt,
+  .fa-trash::after,
+  .fa-trash-alt::after,
+  .fa-cog,
+  .fa-gear,
+  .fa-bell,
+  .fa-edit,
+  .fa-pen,
+  .fa-user-edit,
+  .fa-download,
+  .fa-file-pdf,
+  .fa-file-export,
+  .fa-print,
+  .fa-graduation-cap,
+  .fa-heart,
+  .fa-star,
+  .menu-item i {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* ==================== TASK 1: MOBILE SIDEBAR DRAWER & HAMBURGER TOGGLE ==================== */
