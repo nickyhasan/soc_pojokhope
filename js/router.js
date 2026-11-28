@@ -70,6 +70,46 @@ class AppRouter {
       top: 0,
       behavior: 'smooth'
     });
+
+    // 5. Safe GSAP SPA Tab Transitions & ScrollTrigger refresh
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+      if (routeKey === 'home') {
+        if (typeof window.initHomeAnimations === 'function') {
+          window.initHomeAnimations();
+        }
+        if (typeof ScrollTrigger !== 'undefined') {
+          ScrollTrigger.refresh();
+          requestAnimationFrame(() => {
+            if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+          });
+        }
+      } else if (activePage && ['program', 'tentang', 'pendaftaran'].includes(routeKey)) {
+        const targets = activePage.querySelectorAll(
+          '.section-title, .section-desc, .tentang-hero-text, .tentang-hero-image, ' +
+          '.program-card, .outdoor-learning-section, .founder-card-large, ' +
+          '.profile-content, .profile-media, .vision-card, .mission-card, ' +
+          '.location-section, .mitra-logo-btn, .portal-card'
+        );
+        if (targets.length > 0) {
+          gsap.fromTo(
+            targets,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: 'power2.out',
+              onStart: () => gsap.set(targets, { transition: 'none' }),
+              onInterrupt: () => gsap.set(targets, { clearProps: 'all' }),
+              clearProps: 'all',
+              overwrite: 'auto'
+            }
+          );
+        }
+      }
+    }
   }
 }
 

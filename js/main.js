@@ -83,6 +83,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filterBtns.forEach(btn => {
       btn.onclick = () => {
+        if (typeof window.markGalleryRevealed === 'function') {
+          window.markGalleryRevealed();
+        }
+        if (typeof gsap !== 'undefined') {
+          gsap.killTweensOf('#home-gallery-grid .gallery-item');
+          gsap.set('#home-gallery-grid .gallery-item', { clearProps: 'all' });
+        }
+
         filterBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
@@ -117,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('home-gallery-grid');
     if (!grid) return;
 
+    let galleryUpdated = false;
     try {
       const res = await fetch('http://localhost:5000/api/settings');
       if (res.ok) {
@@ -130,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="gallery-caption">${item.caption || ''}</div>
               </div>
             `).join('');
+            galleryUpdated = true;
           }
         }
         const sponsorImg = document.getElementById('sponsorship-showcase-img');
@@ -141,6 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('Menggunakan galeri default statis:', e);
     } finally {
       setupGalleryFilters();
+      if (typeof window.syncGalleryScrollTrigger === 'function') {
+        window.syncGalleryScrollTrigger(galleryUpdated);
+      }
     }
   }
 
@@ -391,5 +404,219 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   loadSiteSettings();
+
+  // 9. Lightweight, Mobile-First GSAP + ScrollTrigger Landing Animations
+  function initLandingAnimations() {
+    if (typeof gsap === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    let homeAnimationsInitialized = false;
+    let galleryScrollTrigger = null;
+    let galleryTween = null;
+    let galleryRevealed = false;
+
+    function attachGalleryScrollTrigger() {
+      const grid = document.getElementById('home-gallery-grid');
+      if (!grid || galleryRevealed || typeof ScrollTrigger === 'undefined') return;
+
+      const items = Array.from(grid.querySelectorAll('.gallery-item:not(.hidden)'));
+      if (!items.length) return;
+
+      if (galleryScrollTrigger) {
+        galleryScrollTrigger.kill();
+        galleryScrollTrigger = null;
+      }
+      if (galleryTween) {
+        galleryTween.kill();
+        galleryTween = null;
+      }
+
+      const rect = grid.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.85) {
+        gsap.set(items, { clearProps: 'all' });
+        galleryRevealed = true;
+        return;
+      }
+
+      galleryTween = gsap.from(items, {
+        y: 24,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: 'power2.out',
+        clearProps: 'all',
+        onStart: () => gsap.set(items, { transition: 'none' }),
+        onComplete: () => {
+          galleryRevealed = true;
+          gsap.set(items, { clearProps: 'all' });
+        },
+        onInterrupt: () => gsap.set(items, { clearProps: 'all' }),
+        scrollTrigger: {
+          trigger: '#home-gallery-grid',
+          start: 'top 85%',
+          once: true
+        }
+      });
+      galleryScrollTrigger = galleryTween.scrollTrigger || null;
+    }
+
+    window.markGalleryRevealed = () => {
+      galleryRevealed = true;
+      if (galleryScrollTrigger) {
+        galleryScrollTrigger.kill();
+        galleryScrollTrigger = null;
+      }
+      if (galleryTween) {
+        galleryTween.kill();
+        galleryTween = null;
+      }
+    };
+
+    window.syncGalleryScrollTrigger = (galleryWasUpdated) => {
+      if (!homeAnimationsInitialized) return;
+      const pageHome = document.getElementById('page-home');
+      if (!pageHome || !pageHome.classList.contains('active')) return;
+
+      if (galleryWasUpdated && !galleryRevealed) {
+        attachGalleryScrollTrigger();
+      }
+      if (typeof ScrollTrigger !== 'undefined') {
+        ScrollTrigger.refresh();
+      }
+    };
+
+    window.initHomeAnimations = () => {
+      if (homeAnimationsInitialized) return;
+      const pageHome = document.getElementById('page-home');
+      if (!pageHome || !pageHome.classList.contains('active')) return;
+
+      homeAnimationsInitialized = true;
+
+      // A. Hero Entrance Timeline (#page-home on initial load)
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      const heroTexts = pageHome.querySelectorAll('.hero-content h1, .hero-content .hero-desc, .hero-content .hero-desc-detail');
+      if (heroTexts.length) {
+        heroTl.from(heroTexts, {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          clearProps: 'transform,opacity'
+        });
+      }
+
+      const heroButtons = pageHome.querySelectorAll('.hero-cta .btn');
+      if (heroButtons.length) {
+        heroTl.from(heroButtons, {
+          y: 16,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          onStart: () => gsap.set(heroButtons, { transition: 'none' }),
+          onInterrupt: () => gsap.set(heroButtons, { clearProps: 'transform,opacity,transition' }),
+          clearProps: 'transform,opacity,transition'
+        }, '-=0.35');
+      }
+
+      const heroVisual = pageHome.querySelector('.visual-image-wrapper');
+      if (heroVisual) {
+        heroTl.from(heroVisual, {
+          scale: 0.96,
+          y: 20,
+          opacity: 0,
+          duration: 0.7,
+          clearProps: 'transform,opacity'
+        }, '-=0.45');
+      }
+
+      const visibleBadges = Array.from(pageHome.querySelectorAll('.badge-float-1, .badge-float-2')).filter(
+        el => window.getComputedStyle(el).display !== 'none'
+      );
+      if (visibleBadges.length) {
+        heroTl.from(visibleBadges, {
+          scale: 0.88,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.12,
+          clearProps: 'transform,opacity'
+        }, '-=0.3');
+      }
+
+      // B. ScrollTrigger Reveals in #page-home (once: true & clearProps: 'all')
+      if (typeof ScrollTrigger !== 'undefined') {
+        const valueCards = pageHome.querySelectorAll('.values-grid .value-card');
+        if (valueCards.length) {
+          gsap.from(valueCards, {
+            y: 28,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.09,
+            ease: 'power2.out',
+            onStart: () => gsap.set(valueCards, { transition: 'none' }),
+            onInterrupt: () => gsap.set(valueCards, { clearProps: 'all' }),
+            clearProps: 'all',
+            scrollTrigger: {
+              trigger: '#page-home .values-grid',
+              start: 'top 84%',
+              once: true
+            }
+          });
+        }
+
+        // Galeri Kegiatan
+        attachGalleryScrollTrigger();
+
+        // Kemitraan & Kepedulian
+        const dukunganCard = document.querySelector('#section-dukungan .dukungan-card');
+        if (dukunganCard) {
+          gsap.from(dukunganCard, {
+            y: 26,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power2.out',
+            clearProps: 'all',
+            scrollTrigger: {
+              trigger: '#section-dukungan',
+              start: 'top 85%',
+              once: true
+            }
+          });
+        }
+
+        // Interactive Chat FAQ
+        const faqBlocks = document.querySelectorAll('#section-faq .faq-split-left, #section-faq .faq-split-right');
+        if (faqBlocks.length) {
+          gsap.from(faqBlocks, {
+            y: 26,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: 'power2.out',
+            clearProps: 'all',
+            scrollTrigger: {
+              trigger: '#section-faq',
+              start: 'top 86%',
+              once: true
+            }
+          });
+        }
+      }
+    };
+
+    window.initHomeAnimations();
+  }
+
+  initLandingAnimations();
+
+  window.addEventListener('load', () => {
+    if (typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.refresh();
+    }
+  });
 });
 
